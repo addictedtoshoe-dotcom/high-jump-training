@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0a00">
+<title>High Jump — Rotational Style Training</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+    background: #050505;
+    color: #e0e0e0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { -webkit-tap-highlight-color: transparent; font-family: inherit; }
+  .sl {
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: #555;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+const WEEKS = [
+  {
+    week: 1,
+    theme: "Own Your Rotation — Consistent Takeoff",
+    focus: "Making your current turned-out foot plant and cross-body knee drive as consistent and powerful as possible",
+    sessions: [
+      {
+        day: "Monday", type: "Technical", title: "Takeoff Consistency Audit",
+        warmup: ["10 min jog with dynamic stretching","A-skips, B-skips, high knees × 30m each","Ankle circles, calf raises, hip circles × 15 each"],
+        drills: [
+          { name: "Chalk Print Takeoff Mapping", reps: "8–10 plants", description: "Chalk the bottom of your takeoff shoe. Do standing takeoff plants at your normal spot and check the print each time. Your foot angle should be THE SAME every rep — whatever angle you naturally use. The goal isn't to change it, it's to make it identical every time. Trace your best print with tape as your target.", cue: "Same print, same spot, same angle — every single time" },
+          { name: "1-Step Pop-Ups — Your Style", reps: "3 × 6", description: "Single step into takeoff using YOUR natural foot angle and YOUR natural knee drive across the body. Focus on being explosive and consistent. Film from behind to see what your current angle actually is (many athletes think they're more turned out than they are).", cue: "Explode the way YOU explode — just do it the same way twice" },
+          { name: "3-Step Scissors for Timing", reps: "3 × 5", description: "Short approach scissors over a low bar. Even with a turned-out plant, the scissors jump helps you find the right TIMING for your knee drive. The knee should fire the instant the plant foot hits — not a beat late.", cue: "Plant and FIRE — no pause between foot down and knee up" }
+        ],
+        strength: ["Single-leg squats: 3 × 8 each leg","Calf raises (slow eccentric): 3 × 15","Ankle stability: single-leg balance on pad 3 × 30 sec each"],
+        notes: "IMPORTANT: This week is about finding YOUR consistent takeoff, not changing it. Film every drill from behind AND from the side. You need a baseline."
+      },
+      {
+        day: "Wednesday", type: "Speed & Strength", title: "Approach Speed + Ankle Durability",
+        warmup: ["10 min jog","Dynamic stretching series","3 × 30m acceleration runs"],
+        drills: [
+          { name: "J-Curve Runs — Speed Focus", reps: "6 × full J-curve (no jump)", description: "Run the full approach without jumping. Your #1 priority: DO NOT SLOW DOWN entering the curve. A turned-out plant relies even more on approach speed because some horizontal force gets diverted into rotation. You need every bit of speed you can carry.", cue: "The curve is not a brake — accelerate THROUGH it" },
+          { name: "Ankle Prehab Circuit", reps: "2 rounds", description: "With a turned-out plant, the medial (inside) ankle takes extra stress. Protect it: (1) Banded ankle inversions/eversions × 15 each direction, (2) Single-leg calf raises × 12 each, (3) Toe walks × 20m, (4) Heel walks × 20m. Do this EVERY training day.", cue: "Strong ankles = safe ankles = confident takeoffs" }
+        ],
+        strength: ["Back squats: 4 × 6 @ 70-75%","Single-leg Romanian deadlifts: 3 × 8 each","Lateral band walks: 3 × 15 each direction","Tibialis anterior raises: 3 × 15"],
+        notes: "The ankle prehab is NON-NEGOTIABLE with a rotational takeoff style. Build this into your permanent warmup routine."
+      },
+      {
+        day: "Friday", type: "Jump Day", title: "Baseline Jumps — Film Everything",
+        warmup: ["10 min jog with dynamic stretching","Sprint drills × 30m","3 × 1-step pop-ups as activation"],
+        drills: [
+          { name: "5-Step Approach Jumps — Baseline", reps: "8–10 total jumps", description: "Jump from a 5-step approach at a comfortable height (4–6 inches below PR). Jump YOUR way — turned-out foot, cross-body knee. The only goal: be consistent and explosive. Film EVERY jump from behind.", cue: "Your style, your power — just be consistent" },
+          { name: "Bungee Bar or Low Bar Work", reps: "4–5 jumps", description: "Use a bungee or set the bar low. Focus on getting maximum vertical pop off your plant. Even with a rotational takeoff, you still need to go UP. Think 'rotate AND rise' not just 'rotate.'", cue: "Spin is free from the curve — YOU provide the UP" }
+        ],
+        strength: ["Leg raises: 3 × 15","Glute bridges: 3 × 12","Single-leg calf raises: 3 × 12 each"],
+        notes: "Count your successful clearances vs. misses. This is your Week 1 baseline. Film from behind and from the side — you'll compare to Week 4."
+      }
+    ]
+  },
+  {
+    week: 2,
+    theme: "Maximize Vertical Within Your Rotation",
+    focus: "Adding more height to your jump without changing your rotational mechanics",
+    sessions: [
+      {
+        day: "Monday", type: "Technical", title: "Cross-Body Knee Drive Power",
+        warmup: ["10 min jog with dynamic stretching","High knee marches × 40m × 3","Single-leg hops in place × 10 each"],
+        drills: [
+          { name: "Knee Drive Holds — Cross-Body", reps: "3 × 10 sec hold each leg", description: "Stand on your takeoff foot. Drive your free knee across your body (your natural direction) as HIGH as possible and HOLD. The key: even though the knee goes across, it should also go UP. Think diagonal — across AND up, not just across.", cue: "Across AND up — aim for the opposite shoulder AND the ceiling" },
+          { name: "Knee Drive Run-Throughs", reps: "4 × 6 reps", description: "Run past a bar set above PR height. Drive your knee in your natural cross-body pattern but focus on getting the knee as HIGH as possible, not just across. The higher the knee, the more your hips will clear later.", cue: "Same direction, MORE height — get that knee to the sky" },
+          { name: "Double-Arm Punch Pop-Ups", reps: "3 × 6", description: "From 3 steps, take off with your natural foot angle. But add an AGGRESSIVE double-arm punch straight UP at takeoff. The arms are your secret weapon — even with a rotational takeoff, vertical arm drive adds significant height.", cue: "Arms don't rotate — arms go STRAIGHT UP no matter what your foot does" }
+        ],
+        strength: ["Weighted step-ups: 3 × 8 each leg","Hanging leg raises: 3 × 10","Hip flexor marches with band: 3 × 12 each","Standing oblique crunches: 3 × 12 each (supports rotational power)"],
+        notes: "The cross-body knee drive generates rotation, but you can gain free height by making it go MORE vertical. Think of it as tilting your drive angle upward 10-15 degrees."
+      },
+      {
+        day: "Wednesday", type: "Speed & Plyometrics", title: "Explosive Vertical Power",
+        warmup: ["10 min jog","Dynamic stretching series","4 × 40m buildups (70% → 95%)"],
+        drills: [
+          { name: "Full Approach Runs (No Jump)", reps: "5 × full approach", description: "Run the complete approach. Focus on ACCELERATING through the final 3 steps. With a rotational takeoff, you lose more horizontal speed at the plant than a straight-through jumper. Compensate by arriving faster.", cue: "Fast in, fast up — speed is your best friend" },
+          { name: "Single-Leg Depth Jumps", reps: "3 × 3 each leg", description: "Step off a 12-inch box onto your TAKEOFF FOOT only, immediately explode upward. This trains the specific reactive strength your takeoff ankle and leg need. Start lower than you think — the forces are intense on one leg.", cue: "Land on one, launch off one — quick and violent" }
+        ],
+        strength: ["Front squats: 4 × 5 @ 75-80%","Single-leg hip thrusts: 3 × 10 each","Depth drops (both feet, land and stick): 3 × 5","Core: dead bugs 3 × 12 each side"],
+        notes: "Your takeoff leg works harder than a straight-plant jumper's because it handles both vertical force AND rotational force. Train it to be a cannon."
+      },
+      {
+        day: "Friday", type: "Jump Day", title: "Height Focus — Arms & Knee Angle",
+        warmup: ["10 min jog with dynamic stretching","Sprint drills × 30m","3 × 1-step pop-ups"],
+        drills: [
+          { name: "5-Step Jumps — Arm Emphasis", reps: "6–8 jumps", description: "Jump at comfortable heights. Your ONLY focus: aggressive vertical arm punch at takeoff. Keep everything else the same — your foot, your knee drive — but HAMMER the arms straight up. You should feel 1-2 inches of extra height immediately.", cue: "Everything else stays — arms go UP like you're dunking" },
+          { name: "7-Step Jumps — Knee Height Focus", reps: "4–6 jumps", description: "Extend to a longer approach. Focus on driving the cross-body knee as HIGH as possible. Think about getting your thigh to horizontal or above. The higher the knee, the more the hips rotate up and over the bar.", cue: "Thigh to horizontal — get that knee UP while it goes across" }
+        ],
+        strength: ["Bodyweight single-leg squats: 2 × 8","Plank variations: 3 × 40 sec","Ankle prehab circuit: 1 round"],
+        notes: "You should start feeling a difference with the arm emphasis. Total jumps: 12–14 max. Compare film to Week 1."
+      }
+    ]
+  },
+  {
+    week: 3,
+    theme: "Full Approach Optimization",
+    focus: "Maximizing approach speed, penultimate step loading, and bar clearance with your rotational takeoff",
+    sessions: [
+      {
+        day: "Monday", type: "Technical", title: "Penultimate Step + Rotational Loading",
+        warmup: ["10 min jog with dynamic stretching","A-skips, B-skips, straight-leg bounds × 30m","Ankle prehab circuit (1 round)"],
+        drills: [
+          { name: "Penultimate Step Isolation", reps: "3 × 6", description: "Walk through the last 3 steps. Your penultimate step (second to last) should be slightly longer — this drops your center of mass and 'loads' the takeoff leg. With a rotational takeoff, this loading is even more important because you need extra stored energy to compensate for the rotational force losses.", cue: "Long step loads the spring — short step fires it" },
+          { name: "3-Step Jumps — Full Power Takeoff", reps: "3 × 5", description: "Emphasize the penultimate loading and then EXPLODE with your full rotational takeoff. Foot turned out, knee across and UP, arms punching UP. Everything fires together in one coordinated burst.", cue: "Load… EVERYTHING FIRES AT ONCE" },
+          { name: "Bar Clearance Arch Drill", reps: "3 × 5", description: "From standing on the mat, fall backward into arch position. With a rotational takeoff you often arrive at the bar with slightly more spin — use it. Let the rotation carry your shoulders over, then arch hard, then whip the legs. The extra rotation can actually help clearance if you time the arch right.", cue: "Let the spin carry you — then ARCH and WHIP" }
+        ],
+        strength: ["Bulgarian split squats: 3 × 8 each","Barbell hip thrusts: 3 × 10","Weighted leg raises: 3 × 10","Medicine ball rotational throws: 3 × 8 each side"],
+        notes: "The rotational throws build the core power that supports your cross-body mechanics. These are sport-specific for your style."
+      },
+      {
+        day: "Wednesday", type: "Speed & Strength", title: "Approach Speed Is Everything",
+        warmup: ["10 min jog","Dynamic stretching","4 × 50m buildups"],
+        drills: [
+          { name: "Full Approach Mark Checks", reps: "6 × full approach (no jump)", description: "Run the full approach. Your takeoff foot MUST land in the same spot (±10cm) every time. With a rotational takeoff, inconsistent foot placement changes the rotation angle and makes bar clearance unpredictable. Consistency here is worth more than anything.", cue: "Same mark, same angle, same jump — EVERY TIME" },
+          { name: "Full Approach with Scissors", reps: "4 × over a low bar", description: "Run your full approach at full speed and do a scissors kick over a low bar. This lets you practice your full-speed approach and natural foot plant without worrying about the flop mechanics. Focus on arriving at the plant with maximum controlled speed.", cue: "Full gas, natural plant — just scissors over" }
+        ],
+        strength: ["Back squats: 4 × 4 @ 80-85%","Power cleans or hang cleans: 4 × 3","Lateral box step-ups (explosive): 3 × 5 each","Core: pallof press 3 × 10 each side"],
+        notes: "Your rotational style loses more horizontal energy at the plant than a straight-through style. The ONLY way to compensate: arrive faster. Speed is your best friend."
+      },
+      {
+        day: "Friday", type: "Jump Day", title: "Progressive Height — Full Send",
+        warmup: ["10 min jog with dynamic stretching","Sprint drills × 30m","3 × pop-ups for activation"],
+        drills: [
+          { name: "Full Approach Jumps — Progressive Height", reps: "10–12 total jumps", description: "Start 6 inches below PR. Work up in 2-inch increments. On every jump, run your checklist: (1) Approach speed — FAST, (2) Penultimate step — LOAD, (3) Foot plant — SAME ANGLE as always, (4) Knee — across AND up, (5) Arms — STRAIGHT UP. Stop raising the bar if you miss twice at the same height.", cue: "Fast, load, plant, knee up, arms up — that's your whole jump" },
+          { name: "Bar Clearance Focus Jumps", reps: "3–4 at moderate height", description: "At a comfortable height, focus on using your extra rotation to improve clearance. Let your shoulders rotate over first, then arch hard to get hips up, then whip the legs. With good timing, your rotational style can actually be an advantage for clearance.", cue: "Shoulders spin, hips arch, legs whip — use the rotation" }
+        ],
+        strength: ["Light bodyweight circuit: lunges, push-ups, planks","Foam rolling and stretching 10 min","Ankle prehab circuit: 1 round"],
+        notes: "This is your test week. You should see improvement from the added arm drive and more vertical knee angle. Film everything — compare to Week 1."
+      }
+    ]
+  },
+  {
+    week: 4,
+    theme: "Competition Ready — Trust Your Style",
+    focus: "Sharpening your rotational takeoff for competition, reducing volume, building confidence",
+    sessions: [
+      {
+        day: "Monday", type: "Competition Prep", title: "Simulated Meet",
+        warmup: ["Competition warmup routine: jog, dynamic stretch, sprint drills","3 × approach runs (no jump)","2 × pop-ups"],
+        drills: [
+          { name: "Simulated Competition Jumps", reps: "6–8 jumps total", description: "Run a mock meet: start at your opening height, raise the bar after clearance. Use your full competition routine between each attempt — walk to your mark, breathe, visualize, GO. Practice strategic passes if you're confident at a height.", cue: "This is a meet — compete with yourself" },
+          { name: "Visualization + Execute", reps: "3 × mental rehearsal → jump", description: "Before each of 3 jumps, close your eyes at your mark and mentally run the entire jump. Feel the approach speed, the curve, your foot planting in that familiar turned-out angle, the knee driving across and UP, the arms punching to the sky, the arch over the bar. Then open your eyes and DO it.", cue: "See your jump, feel your jump, DO your jump" }
+        ],
+        strength: ["Light squats: 3 × 5 @ 60%","Band-resisted knee drives: 2 × 10 each","Core: plank 2 × 30 sec"],
+        notes: "You're sharpening, not building. Low volume, high quality. Your style works — trust it and execute."
+      },
+      {
+        day: "Wednesday", type: "Tune-Up", title: "Light Speed + Recovery",
+        warmup: ["10 min easy jog","Full dynamic stretching routine","3 × 30m strides at 80%"],
+        drills: [
+          { name: "Approach Rhythm Check", reps: "4 × full approach (no jump)", description: "Final approach tune-up. Hit every mark. Your foot should land in the same spot every time. If it does, you're ready. If it doesn't, do 2 more until it does.", cue: "Smooth is fast, fast is high" },
+          { name: "3 Confidence Jumps", reps: "3 jumps only", description: "Three jumps at a height 2-4 inches below PR. Make all three. Your job: feel GOOD. Feel fast, feel explosive, feel your takeoff firing perfectly. Take these feelings into competition.", cue: "Three perfect reps — bank them in your brain" }
+        ],
+        strength: ["Foam rolling and mobility: 15 min","Ankle prehab circuit: 1 light round","Light stretching — hold 20 sec each"],
+        notes: "SHORT session. 30 minutes max. Rest and confidence are the priorities. Your body is ready — let it recover."
+      },
+      {
+        day: "Friday", type: "Meet Day", title: "Competition / PR Attempt",
+        warmup: ["Full competition warmup (as rehearsed Monday)","2 × approach runs","1 × pop-up"],
+        drills: [
+          { name: "COMPETE", reps: "Full meet protocol", description: "Open at a comfortable height. Work up methodically. Trust YOUR takeoff — you've spent 4 weeks making it more consistent, more powerful, and safer. Your foot plants the way it plants. Your knee drives the way it drives. Your arms punch UP. The curve gives you rotation. YOU give you height. Go get a PR.", cue: "Your style. Your power. Your PR." }
+        ],
+        strength: [],
+        notes: "If this isn't a real meet, simulate one: opening height, 3-miss elimination, raise the bar. Film the money jumps. Compare to Week 1. See the difference."
+      }
+    ]
+  }
+];
+
+const KEY_PRINCIPLES = [
+  { title: "Your Foot Plant", icon: "👟", principle: "Keep your natural turned-out angle — but make it IDENTICAL every single time. Consistency beats textbook form.", why: "Changing foot angle mid-season disrupts timing, rhythm, and confidence. An imperfect-but-consistent plant beats a 'correct' plant you haven't grooved yet." },
+  { title: "Knee Drive", icon: "🦵", principle: "Your knee goes across the body — that's fine. But push it to also go UP. Think diagonal: across AND toward the ceiling.", why: "The cross-body knee creates rotation to get your back to the bar. Adding more vertical angle to it gives you free height without changing your mechanics." },
+  { title: "Arm Drive = Free Height", icon: "💪", principle: "No matter what your foot and knee do, your arms should punch STRAIGHT UP at takeoff. This is your biggest gain.", why: "Arms are independent of your rotational mechanics. A strong vertical arm drive adds 1-3 inches of height with zero changes to your takeoff pattern." },
+  { title: "Speed Compensation", icon: "⚡", principle: "A rotational takeoff converts some horizontal speed into spin. Compensate by arriving at the plant FASTER than a straight-through jumper would.", why: "You lose more speed at the plant than a textbook jumper. The only fix: carry more speed in. Accelerate through the curve, never decelerate." },
+  { title: "Ankle Safety", icon: "🛡️", principle: "A turned-out plant puts extra stress on the inside of the ankle. Do ankle prehab EVERY training day — no exceptions.", why: "The medial ankle takes significant rotational force with an outward-turned plant. Banded exercises, calf raises, and balance work prevent acute and chronic injuries." }
+];
+
+const TC = {
+  "Technical": { bg: "#15130a", border: "#e2b714", text: "#e2b714" },
+  "Speed & Strength": { bg: "#1a0f0a", border: "#e67e22", text: "#e67e22" },
+  "Speed & Plyometrics": { bg: "#1a0f0a", border: "#e67e22", text: "#e67e22" },
+  "Jump Day": { bg: "#0f1a0a", border: "#27ae60", text: "#2ecc71" },
+  "Competition Prep": { bg: "#1a0a0a", border: "#c0392b", text: "#e74c3c" },
+  "Tune-Up": { bg: "#0a1520", border: "#2980b9", text: "#3498db" },
+  "Meet Day": { bg: "#1a0a15", border: "#8e44ad", text: "#9b59b6" }
+};
+
+function App() {
+  const [aw, setAw] = useState(0);
+  const [as_, setAs] = useState(0);
+  const [ed, setEd] = useState(null);
+  const [cd, setCd] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('hj_rot_progress') || '{}'); } catch { return {}; }
+  });
+  const [sp, setSp] = useState(false);
+  const [ts, setTs] = useState(null);
+  const [ty, setTy] = useState(null);
+
+  useEffect(() => {
+    try { localStorage.setItem('hj_rot_progress', JSON.stringify(cd)); } catch {}
+  }, [cd]);
+
+  const week = WEEKS[aw];
+  const session = week.sessions[as_];
+  const tc = TC[session.type] || TC["Technical"];
+
+  const onTS = (e) => { setTs(e.touches[0].clientX); setTy(e.touches[0].clientY); };
+  const onTE = (e) => {
+    if (ts === null) return;
+    const dx = ts - e.changedTouches[0].clientX;
+    const dy = ty - e.changedTouches[0].clientY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+      if (dx > 0 && as_ < week.sessions.length - 1) { setAs(as_ + 1); setEd(null); }
+      else if (dx < 0 && as_ > 0) { setAs(as_ - 1); setEd(null); }
+    }
+    setTs(null); setTy(null);
+  };
+
+  const dk = (w, s, d) => `${w}-${s}-${d}`;
+  const toggle = (k) => setCd(p => ({ ...p, [k]: !p[k] }));
+
+  const wProg = (wi) => {
+    let t = 0, d = 0;
+    WEEKS[wi].sessions.forEach((s, si) => s.drills.forEach((_, di) => { t++; if (cd[dk(wi, si, di)]) d++; }));
+    return t ? Math.round(d / t * 100) : 0;
+  };
+
+  const sProg = () => {
+    const t = session.drills.length;
+    const d = session.drills.filter((_, di) => cd[dk(aw, as_, di)]).length;
+    return { t, d };
+  };
+  const prog = sProg();
+
+  return (
+    <div style={{ background: "#050505", minHeight: "100vh", minHeight: "100dvh" }}>
+      {/* STICKY HEADER */}
+      <div style={{ position: "sticky", top: 0, zIndex: 100, background: "#050505", borderBottom: "1px solid #1a1a0a", paddingTop: "env(safe-area-inset-top, 8px)" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "10px 16px 8px" }}>
+          <div>
+            <div style={{ fontSize: 10, letterSpacing: 3, color: "#555", textTransform: "uppercase", fontWeight: 500 }}>4-Week Mid-Season Block</div>
+            <h1 style={{ fontSize: 20, fontWeight: 800, margin: "2px 0 0", color: "#fff", lineHeight: 1.15 }}>HIGH JUMP <span style={{ color: "#e2b714", fontWeight: 600 }}>ROTATIONAL STYLE</span></h1>
+          </div>
+          <button onClick={() => setSp(!sp)} style={{ background: sp ? "#e2b714" : "rgba(226,183,20,0.12)", border: "none", color: sp ? "#000" : "#e2b714", width: 44, height: 44, borderRadius: 12, fontSize: 20, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+            {sp ? "✕" : "?"}
+          </button>
+        </div>
+
+        <div style={{ display: "flex", gap: 6, padding: "0 16px 10px" }}>
+          {WEEKS.map((w, i) => {
+            const p = wProg(i); const a = aw === i;
+            return (
+              <button key={i} onClick={() => { setAw(i); setAs(0); setEd(null); }} style={{ flex: 1, position: "relative", overflow: "hidden", background: a ? "#151510" : "#0a0a08", border: a ? "2px solid #e2b714" : "1px solid #1a1a0a", borderRadius: 10, color: a ? "#fff" : "#555", padding: "10px 2px 13px", cursor: "pointer", fontSize: 13, fontWeight: 700, textAlign: "center" }}>
+                <div style={{ position: "absolute", bottom: 0, left: 0, height: 3, width: `${p}%`, background: p === 100 ? "#2ecc71" : "#e2b714", transition: "width 0.3s" }} />
+                WK{w.week}
+                {p > 0 && <span style={{ display: "block", fontSize: 9, color: a ? "#e2b714" : "#444", marginTop: 1 }}>{p}%</span>}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* PRINCIPLES */}
+      {sp && (
+        <div style={{ background: "#080805", padding: "14px 16px 6px", borderBottom: "1px solid #1a1a0a" }}>
+          <div style={{ fontSize: 11, letterSpacing: 2, color: "#555", marginBottom: 10, textTransform: "uppercase", fontWeight: 600 }}>Your Style — Optimized</div>
+          {KEY_PRINCIPLES.map((p, i) => (
+            <div key={i} style={{ background: "#111110", borderRadius: 12, padding: 14, marginBottom: 8 }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 6 }}>
+                <span style={{ fontSize: 22 }}>{p.icon}</span>
+                <span style={{ fontSize: 16, fontWeight: 700, color: "#fff" }}>{p.title}</span>
+              </div>
+              <div style={{ fontSize: 14, color: "#e2b714", lineHeight: 1.5, marginBottom: 6 }}>{p.principle}</div>
+              <div style={{ fontSize: 13, color: "#666", lineHeight: 1.5 }}>{p.why}</div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* CONTENT */}
+      <div style={{ padding: "12px 14px", paddingBottom: "calc(32px + env(safe-area-inset-bottom, 0px))" }} onTouchStart={onTS} onTouchEnd={onTE}>
+        <div style={{ background: "#0a0a08", borderRadius: 14, padding: "14px 16px", marginBottom: 10, borderLeft: "3px solid #e2b714" }}>
+          <div style={{ fontSize: 11, letterSpacing: 2, color: "#555", textTransform: "uppercase", fontWeight: 500 }}>Week {week.week} Focus</div>
+          <div style={{ fontSize: 18, fontWeight: 700, color: "#fff", marginTop: 3, lineHeight: 1.2 }}>{week.theme}</div>
+          <div style={{ fontSize: 14, color: "#777", marginTop: 4, lineHeight: 1.4 }}>{week.focus}</div>
+        </div>
+
+        <div style={{ display: "flex", gap: 6, marginBottom: 6 }}>
+          {week.sessions.map((s, i) => {
+            const stc = TC[s.type] || TC["Technical"]; const a = as_ === i;
+            return (
+              <button key={i} onClick={() => { setAs(i); setEd(null); }} style={{ flex: 1, background: a ? stc.bg : "#0a0a08", border: a ? `2px solid ${stc.border}` : "1px solid #1a1a0a", borderRadius: 10, color: a ? "#fff" : "#555", padding: "12px 4px", cursor: "pointer", textAlign: "center", fontSize: 14, fontWeight: 600 }}>
+                {s.day.slice(0, 3)}
+                <div style={{ fontSize: 9, marginTop: 2, color: a ? stc.text : "#333", letterSpacing: 0.5, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                  {s.type.toUpperCase()}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+        <div style={{ textAlign: "center", fontSize: 10, color: "#2a2a2a", marginBottom: 10, letterSpacing: 1 }}>← SWIPE TO CHANGE DAY →</div>
+
+        {/* SESSION CARD */}
+        <div style={{ background: tc.bg, borderRadius: 16, border: `1px solid ${tc.border}20`, overflow: "hidden" }}>
+          <div style={{ padding: "16px 16px 12px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 10 }}>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontSize: 11, letterSpacing: 2, color: tc.text, textTransform: "uppercase", opacity: 0.7, fontWeight: 500, marginBottom: 4 }}>{session.day} — {session.type}</div>
+                <h2 style={{ fontSize: 20, fontWeight: 700, margin: 0, color: "#fff", lineHeight: 1.2 }}>{session.title}</h2>
+              </div>
+              <div style={{ background: "#000", borderRadius: 20, padding: "7px 14px", fontSize: 14, fontWeight: 700, color: prog.d === prog.t && prog.t > 0 ? "#2ecc71" : tc.text, flexShrink: 0 }}>{prog.d}/{prog.t} ✓</div>
+            </div>
+          </div>
+
+          <div style={{ padding: "0 14px 18px" }}>
+            <div style={{ marginBottom: 18 }}>
+              <div className="sl">Warmup</div>
+              {session.warmup.map((w, i) => (
+                <div key={i} style={{ fontSize: 15, color: "#888", padding: "6px 0 6px 14px", borderLeft: "2px solid #1a1a0a", lineHeight: 1.4 }}>{w}</div>
+              ))}
+            </div>
+
+            <div style={{ marginBottom: 18 }}>
+              <div className="sl">Drills</div>
+              {session.drills.map((drill, di) => {
+                const k = dk(aw, as_, di); const done = cd[k]; const exp = ed === di;
+                return (
+                  <div key={di} style={{ background: done ? "rgba(46,204,113,0.06)" : "rgba(0,0,0,0.25)", border: done ? "1px solid rgba(46,204,113,0.15)" : "1px solid rgba(255,255,255,0.04)", borderRadius: 12, marginBottom: 8, overflow: "hidden" }}>
+                    <div onClick={() => setEd(exp ? null : di)} style={{ display: "flex", alignItems: "center", padding: 14, cursor: "pointer", minHeight: 54 }}>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 16, fontWeight: 600, color: done ? "#2ecc71" : "#fff", textDecoration: done ? "line-through" : "none", opacity: done ? 0.55 : 1, lineHeight: 1.3 }}>{drill.name}</div>
+                        <div style={{ fontSize: 14, color: tc.text, marginTop: 3, opacity: 0.65 }}>{drill.reps}</div>
+                      </div>
+                      <div style={{ width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginLeft: 8 }}>
+                        <span style={{ fontSize: 12, color: "#444", transform: exp ? "rotate(90deg)" : "rotate(0)", transition: "transform 0.2s", display: "block" }}>▶</span>
+                      </div>
+                    </div>
+                    {exp && (
+                      <div style={{ padding: "0 14px 16px", borderTop: "1px solid rgba(255,255,255,0.04)" }}>
+                        <p style={{ fontSize: 15, color: "#bbb", lineHeight: 1.65, margin: "12px 0 14px" }}>{drill.description}</p>
+                        {drill.cue && (
+                          <div style={{ background: `${tc.border}12`, borderRadius: 10, padding: "12px 14px", marginBottom: 14 }}>
+                            <div style={{ fontSize: 10, letterSpacing: 2, color: tc.text, opacity: 0.5, marginBottom: 4, fontWeight: 600 }}>COACHING CUE</div>
+                            <div style={{ fontSize: 15, color: tc.text, lineHeight: 1.5, fontWeight: 500 }}>"{drill.cue}"</div>
+                          </div>
+                        )}
+                        <button onClick={(e) => { e.stopPropagation(); toggle(k); }} style={{ display: "block", width: "100%", background: done ? "#2ecc71" : "transparent", border: done ? "2px solid #2ecc71" : `2px solid ${tc.border}`, borderRadius: 10, color: done ? "#000" : tc.text, padding: 14, fontSize: 14, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", cursor: "pointer", minHeight: 50 }}>
+                          {done ? "✓ COMPLETED — TAP TO UNDO" : "MARK COMPLETE"}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {session.strength && session.strength.length > 0 && (
+              <div style={{ marginBottom: 18 }}>
+                <div className="sl">Strength & Conditioning</div>
+                {session.strength.map((s, i) => (
+                  <div key={i} style={{ fontSize: 15, color: "#888", padding: "6px 0 6px 14px", borderLeft: `2px solid ${tc.border}25`, lineHeight: 1.4 }}>{s}</div>
+                ))}
+              </div>
+            )}
+
+            {session.notes && (
+              <div style={{ background: "rgba(0,0,0,0.25)", borderRadius: 12, padding: 14, marginTop: 4 }}>
+                <div style={{ fontSize: 10, letterSpacing: 2, color: "#555", fontWeight: 600, marginBottom: 6 }}>COACH NOTES</div>
+                <div style={{ fontSize: 15, color: "#bbb", lineHeight: 1.6 }}>{session.notes}</div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div style={{ marginTop: 24, textAlign: "center", fontSize: 11, color: "#2a2a1a", letterSpacing: 1, lineHeight: 1.6 }}>
+          Built for rotational-style jumpers<br/>Your style · Your power · Your PR
+        </div>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('app')).render(<App />);
+</script>
+</body>
+</html>
